@@ -12,3 +12,8 @@ frontend/node_modules/
 frontend/dist/
 backend/bin/
 backend/obj/
+
+/.local/
+*.sqlite*
+tests/**/bin/
+tests/**/obj/

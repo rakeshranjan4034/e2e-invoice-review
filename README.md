@@ -1,53 +1,27 @@
 # Invoice Review
 
-This is the clean starter for an end-to-end invoice and receipt review application. You will build a workflow for Northstar Facilities B.V. that combines Azure document extraction, deterministic finance rules, SQLite persistence, and a human review interface.
+A .NET 10 and React application for Northstar Facilities B.V. Review one PDF, PNG or JPEG up to 4 MiB, correct extracted values, check VAT and totals, choose a ledger account, then approve or reject. History and original files stay together in SQLite. Supplier correction drafts can be copied but never sent by the app.
 
-> You are on `main`, the learner starter. Active work is visible on `development`; the reviewed finished application is on `solution`.
+## Start locally
 
-Tutorial: <https://learn.datalumina.com/docs/invoice-review>
+From the repository root with the .NET 10 SDK, Node.js 24 and pnpm 11.3.0 installed, run
 
-## What is included
-
-- The client brief and target architecture
-- A fictional 13-document multilingual corpus
-- Safe environment templates
-- Exact dependency pins and lockfiles
-- Backend and frontend project configuration
-
-The C# backend exposes a health endpoint. The frontend is configuration only. The linked tutorial and solution branch use Python for the backend.
-
-## Prerequisites
-
-- .NET 10 SDK
-- Node.js 22 or newer
-- pnpm 11
-
-## Install
-
-```bash
-cd backend
-dotnet restore --locked-mode
-
-cd ../frontend
-pnpm install --frozen-lockfile
+```sh
+./scripts/package.sh
+(cd .local/app && dotnet InvoiceReview.dll)
 ```
 
-Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env` when the tutorial reaches environment configuration. The backend file contains only Azure provider configuration; the frontend file contains `VITE_API_BASE_URL`. Add real Azure values only when the provider stages require them.
+Open [Invoice Review](http://localhost:8000). Choose **Review a document**, select [the first invoice](samples/generated/01-en-happy-classic.pdf), process it, choose **6120** and approve. Open **History** to view or delete the review.
 
-## Run the backend
+**Samples** is the default. Only the 13 original files in `samples/generated/` are recognized by content. This mode loads labeled fields, runs the actual policy, leaves GL choice to the reviewer and uses a local email template. No Azure credentials or network calls are needed at runtime.
 
-From the repository root, run `dotnet run --project backend`. Open <http://localhost:8000/health> to see `{"status":"ok"}`. No Azure configuration is required. See the [build-along guide](docs/build-along.md) for verification.
+**Azure** processes other documents using Entra-authenticated Azure OpenAI, Document Intelligence, a deterministic merge and a separate GL suggestion. Configure it with the [Azure guide](docs/azure-deploy.md). Never commit credentials or real documents. This single-user app has no login. Keep it on localhost or behind an access-controlled private endpoint.
 
-## Choose a branch
+## Project guide
 
-- `main`: clone this branch to follow the tutorial from the prepared starting point.
-- `development`: inspect the public working branch and later experiments.
-- `solution`: inspect the reviewed end product.
+- [Build and verify each stage](docs/build-along.md)
+- [Finance requirements](docs/client-brief.md) and [architecture and API](docs/architecture.md)
+- [Fictional corpus](samples/README.md) and [cost assumptions](docs/pricing.md)
+- [Container, deployment and operations](docs/azure-deploy.md)
 
-To switch to the finished application:
-
-```bash
-git switch solution
-```
-
-Start with [the client brief](docs/client-brief.md), then follow the [complete tutorial](https://learn.datalumina.com/docs/invoice-review).
+Adapted from [Datalumina Invoice Review](https://learn.datalumina.com/docs/invoice-review). The React interface and Northstar catalog were adapted from this repository’s upstream solution branch. This implementation uses C# for the backend. The tutorial’s Python commands and optional password gate do not apply here.
