@@ -94,23 +94,28 @@ The image builds Linux dependencies separately from host builds. The named volum
 
 Checkpoint — the API returns `{"status":"ok"}` and the saved document still opens. Stop the container with `docker stop invoice-review` and resume it with `docker start invoice-review`. The app on port 8000 has a separate database.
 
-## 7. Verify a feature branch with GitHub Actions
+## 7. Build and run unit tests
 
-The workflow in `.github/workflows/ci.yml` runs on pushes to `feature/**` and `main`, and on pull requests targeting `main`. It uses read-only repository access, builds both applications and checks the container in sample mode. It needs no Azure secrets and performs no deployment.
+GitHub Actions runs independent backend and frontend build and test checks on pushes to `feature/**` and `main` and pull requests targeting `main`. The Docker build waits for all four checks. CI does not start a server, run integration tests or call Azure. The earlier corpus exercise remains a manual option.
 
-To reproduce the checks locally with an unused port, run from the repository root
+Run these commands from the repository root to reproduce the checks.
 
 ```sh
-./scripts/package.sh
+dotnet restore backend --locked-mode
+dotnet build backend -c Release --no-restore --warnaserror
+dotnet restore tests/InvoiceReview.Tests --locked-mode
+dotnet test tests/InvoiceReview.Tests -c Release --no-restore
+(
+  cd frontend
+  pnpm install --frozen-lockfile
+  pnpm lint
+  VITE_API_BASE_URL=/ pnpm build
+  pnpm test
+)
 docker build -t invoice-review:ci .
-docker run -d --name invoice-review-ci -e REVIEW_MODE=samples -p 127.0.0.1:8081:8080 invoice-review:ci
-curl --retry 15 --retry-delay 1 --retry-all-errors -fsS http://127.0.0.1:8081/health
-curl -fsS http://127.0.0.1:8081/ | grep -F 'Invoice Review'
-node scripts/evaluate-corpus.mjs samples 8081
-docker rm -f invoice-review-ci
 ```
 
-Checkpoint — look for 13/13 matches and a green **Invoice Review CI** run on the feature commit before merging. Branch protection is a separate GitHub setting.
+Checkpoint — xUnit checks the invoice and receipt policies, duplicate keys, GL approval and reconciliation with in-memory inputs. Vitest checks upload limits, review outcomes and draft copying with a simulated browser. Look for four green checks followed by a successful Docker build.
 
 ## Next milestone — live Azure verification
 

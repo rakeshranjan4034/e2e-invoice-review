@@ -15,3 +15,5 @@ backend/obj/
 
 /.local/
 *.sqlite*
+tests/**/bin/
+tests/**/obj/

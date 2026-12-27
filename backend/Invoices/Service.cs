@@ -67,7 +67,7 @@ sealed class Service(Repository store, IProvider provider, Config config)
     public Document Decide(string id, string? decision) => Change(id, doc =>
     {
         if (decision is not ("approved" or "rejected")) throw new ReviewError("Invalid decision.");
-        if (decision == "approved" && (doc.Status != "ready" || !Catalog.Valid(doc.AccountingCoding.SelectedGlAccountCode)))
+        if (decision == "approved" && !Validation.CanApprove(doc.Status, doc.AccountingCoding.SelectedGlAccountCode))
             throw new ReviewError("Resolve blocking issues and select a GL account first.", 409);
         doc.Status = decision;
         return doc;

@@ -44,4 +44,4 @@ dotnet run --no-build
 
 Provider checks and corpus evaluations may consume paid or limited Azure capacity. Document the tier, expected calls, limits, and cleanup command before running them. Complete verification also includes startup readiness and the manual end-to-end workflow.
 
-Do not add `tests/`, or committed automated test files. This weekly teaching project uses linting, explicit provider/corpus checks, and manual workflow verification as defined by the root instructions.
+Keep xUnit tests in `tests/InvoiceReview.Tests` at the repository root. Run `dotnet restore tests/InvoiceReview.Tests --locked-mode` and `dotnet test tests/InvoiceReview.Tests -c Release --no-restore` from the root. Use in-memory values without HTTP, SQLite or Azure.

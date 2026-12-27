@@ -3,6 +3,8 @@ using System.Text.RegularExpressions;
 
 static class Validation
 {
+    public static bool CanApprove(string status, string? code) => status == "ready" && Catalog.Valid(code);
+
     public static readonly string[] Amounts = ["invoice_total", "subtotal", "total_tax", "amount_due"];
     public static decimal? Money(string? s) =>
         decimal.TryParse(s, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,

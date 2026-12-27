@@ -15,9 +15,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  backend:
+    name: Backend ${{ matrix.task }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [build, test]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -25,25 +30,55 @@ jobs:
       - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
         with:
           dotnet-version: '10.0.x'
+      - name: Build backend
+        if: matrix.task == 'build'
+        run: |
+          dotnet restore backend --locked-mode
+          dotnet build backend -c Release --no-restore --warnaserror
+      - name: Run xUnit unit tests
+        if: matrix.task == 'test'
+        run: |
+          dotnet restore tests/InvoiceReview.Tests --locked-mode
+          dotnet test tests/InvoiceReview.Tests -c Release --no-restore
+
+  frontend:
+    name: Frontend ${{ matrix.task }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [build, test]
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
           package-manager-cache: false
       - name: Install the pinned pnpm CLI
         run: npm install --global pnpm@11.3.0
-      - name: Restore locked dependencies, type-check, lint and publish
-        run: ./scripts/package.sh
-      - name: Build the Docker image
-        run: docker build -t invoice-review:ci .
-      - name: Verify the container and fictional corpus
+      - run: pnpm install --frozen-lockfile
+      - name: Lint, type-check and build
+        if: matrix.task == 'build'
         run: |
-          docker run -d --name invoice-review-ci -e REVIEW_MODE=samples -p 127.0.0.1:8080:8080 invoice-review:ci
-          curl --retry 15 --retry-delay 1 --retry-all-errors -fsS http://127.0.0.1:8080/health
-          curl -fsS http://127.0.0.1:8080/ | grep -F 'Invoice Review'
-          node scripts/evaluate-corpus.mjs samples 8080
-      - name: Show container logs on failure
-        if: failure()
-        run: docker logs invoice-review-ci || true
-      - name: Remove the temporary container
-        if: always()
-        run: docker rm -f invoice-review-ci || true
+          pnpm lint
+          VITE_API_BASE_URL=/ pnpm build
+      - name: Run Vitest unit tests
+        if: matrix.task == 'test'
+        run: pnpm test
+
+  docker:
+    name: Docker build
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: docker build -t invoice-review:ci .
