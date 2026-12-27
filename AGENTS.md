@@ -30,7 +30,7 @@ Read `docs/client-brief.md`, `docs/architecture.md`, and `docs/build-along.md` b
 - Every dependency must earn its place. If only a small function is needed, propose implementing that function locally instead.
 - Never run `dotnet add package`, `dotnet package add`, or `pnpm add` without explicit approval.
 - When proposing a package, give the exact pinned version and one sentence explaining why it is better than local code.
-- Pin direct dependencies exactly and commit `backend/packages.lock.json` and `frontend/pnpm-lock.yaml`.
+- Pin direct dependencies exactly and commit `tests/InvoiceReview.Tests/packages.lock.json`, `backend/packages.lock.json` and `frontend/pnpm-lock.yaml`.
 - Keep `savePrefix: ""`, `minimumReleaseAge: 10080`, and `minimumReleaseAgeStrict: true` in `frontend/pnpm-workspace.yaml`.
 - Install with `dotnet restore --locked-mode` and `pnpm install --frozen-lockfile`.
 - Use `dotnet build --no-restore --warnaserror` after restore and `dotnet run --no-build` after building.
@@ -42,9 +42,8 @@ Update `docs/build-along.md` in the same commit as every working slice. Include 
 
 ## Verification policy
 
-- Do not add automated test suites, `tests/` directories, or `*.test.*` files to this end-to-end teaching project.
-- Keep verification proportional and demo-oriented: verify locked installs on the starter; as code is added, build the backend with warnings as errors, type-check/lint/build the frontend, exercise the fictional corpus evaluators when cloud usage is intended, and manually walk through the user story in the browser.
-- Keep deterministic business rules and provider boundaries explicit and easy to inspect even though they are not backed by a committed unit-test suite.
+- Use xUnit for isolated .NET policy tests and Vitest with React Testing Library for frontend unit tests. Do not add integration tests.
+- Keep CI offline with respect to Azure. Build the Docker image without starting the application. Corpus evaluation and browser walkthroughs are manual activities.
 
 ## Secrets and data
 

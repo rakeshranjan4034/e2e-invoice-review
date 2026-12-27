@@ -80,4 +80,4 @@ pnpm build
 
 Complete verification includes a manual browser walkthrough of the full upload, processing, review, correction, decision, history, and deletion workflow.
 
-Do not add Vitest, Jest, Playwright, Cypress, `*.test.*`, or another automated frontend test setup. This weekly teaching project uses strict typing, linting, production builds, and manual browser verification as defined by the root instructions.
+Run `pnpm test` for Vitest and React Testing Library unit tests. Keep tests beside the source files. Avoid network requests and integration tests.
