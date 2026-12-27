@@ -1,51 +1,32 @@
 # Build-along guide
 
-The complete guided build lives at <https://learn.datalumina.com/docs/invoice-review>. This local guide records the first checkpoint represented by the `main` branch.
+## C# starter checkpoint
 
-## Starter outcome
+Build an ASP.NET Core minimal API using the .NET 10 SDK. A health request checks that the service starts at the address in `frontend/.env.example` before you introduce Azure credentials, SQLite, or the review workflow. The shared framework provides everything this endpoint needs.
 
-The repository installs reproducibly, starts a minimal FastAPI service and React interface, and includes the business brief plus fictional source documents.
+## Run and verify
 
-## Why this boundary exists
-
-The starter removes the completed workflow while preserving every prerequisite needed to build it. You begin with the user, the source documents, and explicit service boundaries instead of reverse-engineering a finished application.
-
-## Commands
+From the repository root, run
 
 ```bash
 cd backend
-uv sync --locked
-
-cd ../frontend
-pnpm install --frozen-lockfile
-
-cd ..
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-./scripts/dev.sh --check
-./scripts/dev.sh
+dotnet restore --locked-mode
+dotnet build --no-restore --warnaserror
+dotnet run --no-build
 ```
 
-## Important locations
+In another terminal, run
 
-- `docs/client-brief.md`: the recurring finance problem and definition of done
-- `docs/architecture.md`: the intended boundaries and data flow
-- `samples/`: the fictional evaluation corpus and manifest
-- `backend/app/main.py`: the initial API boundary
-- `frontend/src/App.tsx`: the initial interface boundary
+```bash
+curl -i http://localhost:8000/health
+```
 
-## What you should observe
-
-- `GET http://localhost:8000/health` returns `{"status":"ok"}`.
-- `http://localhost:5173` shows the Invoice Review starter screen.
-- No Azure request occurs at this checkpoint.
+Check for HTTP 200 and `{"status":"ok"}`. Stop the server with Ctrl+C.
 
 ## Checkpoint
 
-- [ ] Locked backend and frontend installs succeed.
-- [ ] Backend lint passes.
-- [ ] Frontend type-check, lint, and production build pass.
-- [ ] `./scripts/dev.sh --check` reports that Invoice Review is ready to start.
-- [ ] The health endpoint and starter screen load locally.
+- [ ] Restore succeeds against `backend/packages.lock.json`.
+- [ ] The build finishes with zero warnings or errors.
+- [ ] The route in `backend/Program.cs` responds on the URL configured in `backend/appsettings.json` without calling Azure.
 
-Continue with the [online tutorial](https://learn.datalumina.com/docs/invoice-review).
+The frontend contains configuration only. To prepare it, run `cd frontend && pnpm install --frozen-lockfile` from the repository root. Review the [client brief](client-brief.md), [target architecture](architecture.md), and fictional documents under `samples/` before implementing the workflow.

@@ -1,6 +1,6 @@
 # Target architecture
 
-Invoice Review will be built as a small local full-stack application. The learner starter intentionally contains only a FastAPI health endpoint and a React landing screen.
+Invoice Review will be built as a small local full-stack application. The learner starter intentionally contains only a ASP.NET Core health endpoint and React project configuration.
 
 ## Intended boundaries
 
@@ -15,7 +15,7 @@ Invoice Review will be built as a small local full-stack application. The learne
 ```mermaid
 flowchart LR
     user[Finance administrator] --> ui[React review UI]
-    ui --> api[FastAPI]
+    ui --> api[ASP.NET Core]
     api --> providers[Azure provider adapters]
     providers --> normalized[Normalized document data]
     normalized --> rules[Deterministic finance rules]
@@ -25,4 +25,4 @@ flowchart LR
 
 ## Starter checkpoint
 
-The backend exposes `GET /health`, the frontend renders the starter screen, the fictional corpus is available under `samples/`, and no completed review workflow exists on `main`.
+The backend exposes `GET /health`, the frontend has no application code yet, the fictional corpus is available under `samples/`, and no completed review workflow exists on `main`.

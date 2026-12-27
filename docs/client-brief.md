@@ -31,7 +31,7 @@ All product copy, source code, documentation, and teaching content is English. O
 
 ## Northstar policy
 
-The Northstar policy is simply the fictional company's rulebook expressed as ordinary Python. It decides what must be fixed before approval; Azure extracts evidence, but it does not own these rules.
+The Northstar policy is simply the fictional company's rulebook expressed as ordinary C#. It decides what must be fixed before approval; Azure extracts evidence, but it does not own these rules.
 
 ### Invoice rules
 

@@ -14,12 +14,11 @@ Tutorial: <https://learn.datalumina.com/docs/invoice-review>
 - Exact dependency pins and lockfiles
 - Backend and frontend project configuration
 
-Application code is intentionally absent. The tutorial builds the backend and frontend from this starting point.
+The C# backend exposes a health endpoint. The frontend is configuration only. The linked tutorial and solution branch use Python for the backend.
 
 ## Prerequisites
 
-- Python 3.12 or newer
-- uv
+- .NET 10 SDK
 - Node.js 22 or newer
 - pnpm 11
 
@@ -27,7 +26,7 @@ Application code is intentionally absent. The tutorial builds the backend and fr
 
 ```bash
 cd backend
-uv sync --locked
+dotnet restore --locked-mode
 
 cd ../frontend
 pnpm install --frozen-lockfile
@@ -35,15 +34,9 @@ pnpm install --frozen-lockfile
 
 Copy `backend/.env.example` to `backend/.env` and `frontend/.env.example` to `frontend/.env` when the tutorial reaches environment configuration. The backend file contains only Azure provider configuration; the frontend file contains `VITE_API_BASE_URL`. Add real Azure values only when the provider stages require them.
 
-## Verify the starter installation
+## Run the backend
 
-```bash
-cd backend
-uv sync --locked
-
-cd ../frontend
-pnpm install --frozen-lockfile
-```
+From the repository root, run `dotnet run --project backend`. Open <http://localhost:8000/health> to see `{"status":"ok"}`. No Azure configuration is required. See the [build-along guide](docs/build-along.md) for verification.
 
 ## Choose a branch
 
