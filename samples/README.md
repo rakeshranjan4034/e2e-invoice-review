@@ -2,7 +2,7 @@
 
 The project uses a generated golden corpus of 12 fictional invoices plus one Dutch fuel receipt in English, Dutch, German, and French. `manifest.json` records the expected document type, normalized fields, and policy outcomes. No private document or random internet scrape belongs in this repository.
 
-Inspect the checked-in corpus from the repository root with `jq '{documents: length, pages: ([.[].pages] | add)}' samples/manifest.json`. The .NET starter has no generator or live Azure evaluator.
+Inspect the checked-in corpus from the repository root with `jq '{documents: length, pages: ([.[].pages] | add)}' samples/manifest.json`. Run `node scripts/evaluate-corpus.mjs samples` against an empty local sample instance. See the [live evaluator guide](../docs/azure-deploy.md) for the separate Azure run and expected usage.
 
 The committed set contains eleven PDFs and two PNG images. VAT values are fictional checksum examples and are never presented as verified business registrations.
 
